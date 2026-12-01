@@ -6,3 +6,21 @@ services:
     buildCommand: pip install -r requirements-api.txt
     startCommand: uvicorn src.api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+
+  - type: web
+    name: edutrack-lms-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run dashboard.py --server.address 0.0.0.0 --server.port $PORT
+    envVars:
+      - key: API_BASE_URL
+        fromService:
+          type: web
+          name: edutrack-lms-api
+          property: hostport
+      - key: PYTHON_VERSION
+        value: 3.11.11
